@@ -1,8 +1,12 @@
 package io.github.rawdath28.minijira.user;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
+
+import io.github.rawdath28.minijira.common.ConflictException;
+import io.github.rawdath28.minijira.common.NotFoundException;
 
 @Service
 public class UserService {
@@ -17,9 +21,9 @@ public class UserService {
     @Transactional
     public User create(String email, String password,
                        String firstName, String lastName, Role role) {
-        // Règle métier : email unique
+        // Règle métier : email unique -> 409 Conflict (voir GlobalExceptionHandler)
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Cet email est déjà utilisé");
+            throw new ConflictException("Cet email est déjà utilisé");
         }
         // ⚠️ Provisoire : on hashera le mot de passe avec BCrypt
         // à l'étape Spring Security
@@ -34,7 +38,8 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public User findById(Long id) {
+        // Utilisateur absent -> 404 Not Found (voir GlobalExceptionHandler)
         return userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Utilisateur introuvable : " + id));
+                .orElseThrow(() -> new NotFoundException("Utilisateur introuvable : " + id));
     }
 }

@@ -1,0 +1,50 @@
+### Requêtes de test pour l'API des utilisateurs
+### Dans VS Code : installe l'extension "REST Client" (Huachao Mao),
+### puis clique sur "Send Request" au-dessus de chaque requête.
+
+@baseUrl = http://localhost:8080
+
+### 1. Créer un utilisateur -> 201 Created
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "email": "alices@example.com",
+  "password": "motdepasse123",
+  "firstName": "Alice",
+  "lastName": "Martin",
+  "role": "MEMBER"
+}
+
+### 2. Relancer la même requête -> 409 Conflict (email déjà utilisé)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "motdepasse123",
+  "firstName": "Alice",
+  "lastName": "Martin",
+  "role": "MEMBER"
+}
+
+### 3. Données invalides -> 400 Bad Request avec la liste des erreurs
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "email": "pas-un-email",
+  "password": "court",
+  "firstName": "",
+  "lastName": "Martin",
+  "role": "MEMBER"
+}
+
+### 4. Lister les utilisateurs -> 200 OK
+GET {{baseUrl}}/api/users
+
+### 5. Un utilisateur par id -> 200 OK
+GET {{baseUrl}}/api/users/1
+
+### 6. Id inexistant -> 404 Not Found
+GET {{baseUrl}}/api/users/9999
