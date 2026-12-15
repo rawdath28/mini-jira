@@ -1,4 +1,4 @@
-<a routerLink="/projects" class="back">← Mes projets</a>
+<app-back-button link="/projects" label="Mes projets" />
 
 @if (error()) {
   <p class="alert">{{ error() }}</p>
@@ -35,7 +35,7 @@
       @if (canManage()) {
         <div class="row add-member">
           <select [(ngModel)]="selectedUserId">
-            <option value="">Ajouter un membre…</option>
+            <option value="">Ajouter un membre...</option>
             @for (user of candidates(); track user.id) {
               <option [value]="user.id">{{ user.firstName }} {{ user.lastName }} ({{ user.email }})</option>
             }
@@ -109,7 +109,7 @@
   <div class="board" cdkDropListGroup>
     @for (status of statuses; track status) {
       <section
-        class="column"
+        class="column column-{{ status }}"
         cdkDropList
         [cdkDropListData]="status"
         [cdkDropListEnterPredicate]="canDropInto(status)"
@@ -146,7 +146,7 @@
     }
   </div>
 } @else {
-  <p class="muted">Chargement…</p>
+  <p class="muted">Chargement...</p>
 }
 
 @if (toast()) {

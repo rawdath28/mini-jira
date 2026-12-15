@@ -1,8 +1,8 @@
 @if (error()) {
-  <a routerLink="/projects" class="back">← Mes projets</a>
+  <app-back-button link="/projects" label="Mes projets" />
   <p class="alert">{{ error() }}</p>
 } @else if (ticket(); as t) {
-  <a [routerLink]="['/projects', t.projectKey]" class="back">← Board {{ t.projectKey }}</a>
+  <app-back-button [link]="['/projects', t.projectKey]" [label]="'Board ' + t.projectKey" />
 
   <div class="ticket-layout">
     <!-- Colonne principale : contenu + commentaires -->
@@ -85,7 +85,7 @@
           <p class="muted">Aucun commentaire pour l'instant.</p>
         }
         <div class="form new-comment">
-          <textarea [(ngModel)]="newComment" rows="3" placeholder="Ajouter un commentaire…"></textarea>
+          <textarea [(ngModel)]="newComment" rows="3" placeholder="Ajouter un commentaire..."></textarea>
           <button type="button" class="btn btn-primary" (click)="addComment(t)" [disabled]="!newComment.trim()">
             Commenter
           </button>
@@ -98,9 +98,10 @@
       <div>
         <h3>Statut</h3>
         <span class="status status-{{ t.status }}">{{ statusLabels[t.status] }}</span>
+        <p class="transitions-label">Déplacer vers</p>
         <div class="transitions">
           @for (next of t.allowedTransitions; track next) {
-            <button type="button" class="btn btn-ghost" (click)="changeStatus(t, next)">→ {{ statusLabels[next] }}</button>
+            <button type="button" class="btn btn-ghost" (click)="changeStatus(t, next)">{{ statusLabels[next] }}</button>
           }
         </div>
       </div>
@@ -134,5 +135,5 @@
     </aside>
   </div>
 } @else {
-  <p class="muted">Chargement…</p>
+  <p class="muted">Chargement...</p>
 }

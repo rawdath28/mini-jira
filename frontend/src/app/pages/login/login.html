@@ -1,7 +1,18 @@
 <div class="auth-page">
+  <section class="auth-hero">
+    <app-logo [size]="40" [light]="true" />
+    <h1>Organise tes projets,<br />ticket par ticket.</h1>
+    <ul>
+      <li>Board Kanban avec glisser-déposer</li>
+      <li>Workflow : à faire, en cours, en revue, terminé</li>
+      <li>Rôles, membres de projet et commentaires</li>
+    </ul>
+    <p class="stack">Spring Boot · Angular · PostgreSQL · Docker</p>
+  </section>
+
   <div class="card auth-card">
-    <h1 class="brand-title">Mini Jira</h1>
-    <p class="muted">Gestion de projets et de tickets</p>
+    <h2>{{ mode() === 'login' ? 'Se connecter' : 'Créer un compte' }}</h2>
+    <p class="muted">{{ mode() === 'login' ? 'Accède à tes projets et à tes tickets.' : 'Renseigne tes informations pour t\'inscrire.' }}</p>
 
     <div class="tabs">
       <button type="button" [class.active]="mode() === 'login'" (click)="switchMode('login')">Connexion</button>
@@ -25,7 +36,7 @@
           }
         </label>
         <button type="submit" class="btn btn-primary" [disabled]="loading()">
-          {{ loading() ? 'Connexion…' : 'Se connecter' }}
+          {{ loading() ? 'Connexion...' : 'Se connecter' }}
         </button>
         <p class="hint">Démo : admin&#64;minijira.dev / Admin1234!</p>
       </form>
@@ -56,7 +67,7 @@
           }
         </label>
         <button type="submit" class="btn btn-primary" [disabled]="loading()">
-          {{ loading() ? 'Création…' : 'Créer mon compte' }}
+          {{ loading() ? 'Création...' : 'Créer mon compte' }}
         </button>
       </form>
     }

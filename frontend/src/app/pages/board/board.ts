@@ -1,7 +1,7 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/error-message';
@@ -21,6 +21,7 @@ import {
 } from '../../core/models';
 import { ProjectService } from '../../core/project.service';
 import { TicketService } from '../../core/ticket.service';
+import { BackButton } from '../../layout/back-button';
 
 /**
  * Le board Kanban d'un projet : 4 colonnes (une par statut), glisser-déposer
@@ -28,7 +29,7 @@ import { TicketService } from '../../core/ticket.service';
  */
 @Component({
   selector: 'app-board',
-  imports: [RouterLink, ReactiveFormsModule, FormsModule, CdkDropListGroup, CdkDropList, CdkDrag],
+  imports: [BackButton, ReactiveFormsModule, FormsModule, CdkDropListGroup, CdkDropList, CdkDrag],
   templateUrl: './board.html',
 })
 export class Board implements OnInit {

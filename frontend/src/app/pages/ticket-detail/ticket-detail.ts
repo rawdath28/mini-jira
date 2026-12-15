@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { forkJoin, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { errorMessage } from '../../core/error-message';
@@ -20,11 +20,12 @@ import {
 } from '../../core/models';
 import { ProjectService } from '../../core/project.service';
 import { TicketService } from '../../core/ticket.service';
+import { BackButton } from '../../layout/back-button';
 
 /** Détail d'un ticket : modification, statut, assignation, suppression et commentaires. */
 @Component({
   selector: 'app-ticket-detail',
-  imports: [RouterLink, ReactiveFormsModule, FormsModule, DatePipe],
+  imports: [BackButton, ReactiveFormsModule, FormsModule, DatePipe],
   templateUrl: './ticket-detail.html',
 })
 export class TicketDetail implements OnInit {
