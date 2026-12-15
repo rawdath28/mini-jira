@@ -1,0 +1,65 @@
+<div class="page-header">
+  <h1>Mes projets</h1>
+  @if (auth.canCreateProject()) {
+    <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+      {{ showForm() ? 'Annuler' : '+ Nouveau projet' }}
+    </button>
+  }
+</div>
+
+@if (showForm()) {
+  <form class="card form" [formGroup]="form" (ngSubmit)="create()">
+    <div class="row">
+      <label class="key-field">
+        Clé
+        <input type="text" formControlName="key" placeholder="MJ" maxlength="10" (input)="upperKey()" />
+        @if (form.controls.key.touched && form.controls.key.invalid) {
+          <small class="field-error">2 à 10 majuscules/chiffres, commence par une lettre</small>
+        }
+      </label>
+      <label class="grow">
+        Nom
+        <input type="text" formControlName="name" placeholder="Mini Jira" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">Nom requis</small>
+        }
+      </label>
+    </div>
+    <label>
+      Description
+      <textarea formControlName="description" rows="3" placeholder="Facultatif"></textarea>
+    </label>
+    @if (formError()) {
+      <p class="alert">{{ formError() }}</p>
+    }
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Création…' : 'Créer le projet' }}
+    </button>
+  </form>
+}
+
+@if (loading()) {
+  <p class="muted">Chargement…</p>
+} @else if (error()) {
+  <p class="alert">{{ error() }}</p>
+} @else {
+  <div class="grid">
+    @for (project of projects(); track project.id) {
+      <a class="card project-card" [routerLink]="['/projects', project.key]">
+        <span class="project-key">{{ project.key }}</span>
+        <h2>{{ project.name }}</h2>
+        @if (project.description) {
+          <p class="muted">{{ project.description }}</p>
+        }
+        <small class="muted">Propriétaire : {{ project.owner.firstName }} {{ project.owner.lastName }}</small>
+      </a>
+    } @empty {
+      <div class="card empty">
+        <p>Aucun projet pour l'instant.</p>
+        @if (!auth.canCreateProject()) {
+          <p class="muted">Demande à un manager de t'ajouter à un projet.</p>
+        }
+      </div>
+    }
+  </div>
+}
