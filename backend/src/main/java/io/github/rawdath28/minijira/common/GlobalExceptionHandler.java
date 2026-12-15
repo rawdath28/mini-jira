@@ -54,6 +54,12 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
+    /** Connecté mais pas autorisé : 403 Forbidden. */
+    @ExceptionHandler(ForbiddenException.class)
+    public ProblemDetail handleForbidden(ForbiddenException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     /**
      * Données d'entrée invalides (@Valid a échoué) : 400 Bad Request.
      * On ajoute un champ "errors" qui liste chaque champ fautif, pour que le
