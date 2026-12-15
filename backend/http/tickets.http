@@ -1,0 +1,124 @@
+### Requêtes de test pour les tickets (extension VS Code "REST Client")
+### Prérequis : le projet MJ existe (requête 1 de projects.http).
+### Lance d'abord la requête 0, puis les autres dans l'ordre.
+
+@baseUrl = http://localhost:8080
+@adminToken = {{adminLogin.response.body.$.token}}
+
+### 0. Connexion ADMIN (à lancer en premier)
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@minijira.dev",
+  "password": "Admin1234!"
+}
+
+### 1. Créer une story -> 201, clé MJ-1, statut TODO
+POST {{baseUrl}}/api/projects/MJ/tickets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "type": "STORY",
+  "title": "En tant qu'utilisateur, je veux me connecter",
+  "description": "Formulaire email + mot de passe",
+  "priority": "HIGH"
+}
+
+### 2. Créer un bug (priorité MEDIUM par défaut) -> 201, clé MJ-2
+POST {{baseUrl}}/api/projects/MJ/tickets
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "type": "BUG",
+  "title": "Le bouton Enregistrer ne répond pas"
+}
+
+### 3. Lister les tickets du projet -> 200
+GET {{baseUrl}}/api/projects/MJ/tickets
+Authorization: Bearer {{adminToken}}
+
+### 4. Filtrer : seulement les bugs -> 200
+GET {{baseUrl}}/api/projects/MJ/tickets?type=BUG
+Authorization: Bearer {{adminToken}}
+
+### 5. Un ticket par sa clé -> 200
+GET {{baseUrl}}/api/tickets/MJ-1
+Authorization: Bearer {{adminToken}}
+
+### 6. Workflow interdit : TODO -> DONE -> 409
+PATCH {{baseUrl}}/api/tickets/MJ-1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "DONE"
+}
+
+### 7. TODO -> IN_PROGRESS -> 200
+PATCH {{baseUrl}}/api/tickets/MJ-1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### 8. IN_PROGRESS -> IN_REVIEW -> 200
+PATCH {{baseUrl}}/api/tickets/MJ-1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "IN_REVIEW"
+}
+
+### 9. IN_REVIEW -> DONE -> 200
+PATCH {{baseUrl}}/api/tickets/MJ-1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "DONE"
+}
+
+### 10. Modifier le contenu -> 200
+PUT {{baseUrl}}/api/tickets/MJ-2
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "type": "BUG",
+  "title": "Le bouton Enregistrer plante",
+  "description": "Erreur 500 dans la console",
+  "priority": "CRITICAL"
+}
+
+### 11. Assigner à l'admin (id 1, membre du projet) -> 200
+PATCH {{baseUrl}}/api/tickets/MJ-2/assignee
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "assigneeId": 1
+}
+
+### 12. Désassigner -> 200
+PATCH {{baseUrl}}/api/tickets/MJ-2/assignee
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "assigneeId": null
+}
+
+### 13. Ticket inexistant -> 404
+GET {{baseUrl}}/api/tickets/MJ-999
+Authorization: Bearer {{adminToken}}
+
+### 14. Supprimer un ticket -> 204
+DELETE {{baseUrl}}/api/tickets/MJ-2
+Authorization: Bearer {{adminToken}}

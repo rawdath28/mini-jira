@@ -115,15 +115,30 @@ public class ProjectService {
 
     // --- Vérifications de droits, réutilisées partout (et par les tickets) ---
 
-    /** Le projet, si l'utilisateur a le droit de le voir. */
-    @Transactional(readOnly = true)
+    /**
+     * Le projet, si l'utilisateur a le droit de le voir.
+     * Pas de @Transactional ici : on l'appelle toujours depuis une méthode
+     * qui en a déjà un (ici ou dans TicketService).
+     */
     public Project getVisibleProject(String key, CurrentUser current) {
         Project project = projectRepository.findByKey(key)
                 .orElseThrow(() -> new NotFoundException("Projet introuvable : " + key));
+        checkVisible(project, current);
+        return project;
+    }
+
+    /** Pareil, avec un verrou en écriture (voir ProjectRepository.findByKeyForUpdate). */
+    public Project getVisibleProjectForUpdate(String key, CurrentUser current) {
+        Project project = projectRepository.findByKeyForUpdate(key)
+                .orElseThrow(() -> new NotFoundException("Projet introuvable : " + key));
+        checkVisible(project, current);
+        return project;
+    }
+
+    private void checkVisible(Project project, CurrentUser current) {
         if (!current.isAdmin() && !project.isMember(current.id())) {
             throw new ForbiddenException("Vous n'êtes pas membre de ce projet");
         }
-        return project;
     }
 
     /** Le projet, si l'utilisateur a le droit de le gérer (propriétaire ou ADMIN). */
