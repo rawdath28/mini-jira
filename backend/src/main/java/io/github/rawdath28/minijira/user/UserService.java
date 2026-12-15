@@ -2,6 +2,7 @@ package io.github.rawdath28.minijira.user;
 
 import java.util.List;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +13,12 @@ import io.github.rawdath28.minijira.common.NotFoundException;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // Injection par constructeur : Spring fournit le repository tout seul
-    public UserService(UserRepository userRepository) {
+    // Injection par constructeur : Spring fournit les dépendances tout seul
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -25,9 +28,10 @@ public class UserService {
         if (userRepository.existsByEmail(email)) {
             throw new ConflictException("Cet email est déjà utilisé");
         }
-        // ⚠️ Provisoire : on hashera le mot de passe avec BCrypt
-        // à l'étape Spring Security
-        User user = new User(email, password, firstName, lastName, role);
+        // On ne stocke JAMAIS le mot de passe en clair : seulement son hash BCrypt.
+        // encode("motdepasse123") -> "$2a$10$N9qo8uLOickgx2ZMRZoMye..." (60 caractères)
+        String hash = passwordEncoder.encode(password);
+        User user = new User(email, hash, firstName, lastName, role);
         return userRepository.save(user);
     }
 

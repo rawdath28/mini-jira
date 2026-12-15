@@ -48,6 +48,12 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    /** Identifiants incorrects : 401 Unauthorized. */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail handleUnauthorized(UnauthorizedException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
     /**
      * Données d'entrée invalides (@Valid a échoué) : 400 Bad Request.
      * On ajoute un champ "errors" qui liste chaque champ fautif, pour que le

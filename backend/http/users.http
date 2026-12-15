@@ -1,23 +1,25 @@
-### Requêtes de test pour l'API des utilisateurs
-### Dans VS Code : installe l'extension "REST Client" (Huachao Mao),
-### puis clique sur "Send Request" au-dessus de chaque requête.
+### Requêtes de test pour l'API des utilisateurs (extension VS Code "REST Client")
+### Toutes ces routes demandent un token. On se connecte d'abord en ADMIN
+### (compte créé automatiquement au démarrage, voir application.properties).
 
 @baseUrl = http://localhost:8080
+# Rempli automatiquement avec le token de la requête "adminLogin" (à lancer en premier)
+@adminToken = {{adminLogin.response.body.$.token}}
 
-### 1. Créer un utilisateur -> 201 Created
-POST {{baseUrl}}/api/users
+### 0. Connexion ADMIN (à lancer en premier)
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "alices@example.com",
-  "password": "motdepasse123",
-  "firstName": "Alice",
-  "lastName": "Martin",
-  "role": "MEMBER"
+  "email": "admin@minijira.dev",
+  "password": "Admin1234!"
 }
 
-### 2. Relancer la même requête -> 409 Conflict (email déjà utilisé)
+
+### 1. Créer un utilisateur avec un rôle (ADMIN uniquement) -> 201
 POST {{baseUrl}}/api/users
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
@@ -25,11 +27,25 @@ Content-Type: application/json
   "password": "motdepasse123",
   "firstName": "Alice",
   "lastName": "Martin",
-  "role": "MEMBER"
+  "role": "MANAGER"
 }
 
-### 3. Données invalides -> 400 Bad Request avec la liste des erreurs
+### 2. Relancer la même requête -> 409 Conflict (email déjà utilisé)
 POST {{baseUrl}}/api/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "password": "motdepasse123",
+  "firstName": "Alice",
+  "lastName": "Martin",
+  "role": "MANAGER"
+}
+
+### 3. Données invalides -> 400 avec la liste des erreurs
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
@@ -40,11 +56,17 @@ Content-Type: application/json
   "role": "MEMBER"
 }
 
-### 4. Lister les utilisateurs -> 200 OK
+### 4. Lister les utilisateurs -> 200
 GET {{baseUrl}}/api/users
+Authorization: Bearer {{adminToken}}
 
-### 5. Un utilisateur par id -> 200 OK
+### 5. Un utilisateur par id -> 200
 GET {{baseUrl}}/api/users/1
+Authorization: Bearer {{adminToken}}
 
-### 6. Id inexistant -> 404 Not Found
+### 6. Id inexistant -> 404
 GET {{baseUrl}}/api/users/9999
+Authorization: Bearer {{adminToken}}
+
+### 7. Sans token -> 401
+GET {{baseUrl}}/api/users

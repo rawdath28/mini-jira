@@ -1,0 +1,44 @@
+### Requêtes de test pour l'authentification (extension VS Code "REST Client")
+### Lance-les dans l'ordre : le login enregistre le token dans {{token}}.
+
+@baseUrl = http://localhost:8080
+# Rempli automatiquement avec le token de la requête "login" (à lancer en premier)
+@token = {{login.response.body.$.token}}
+
+### 1. Inscription publique -> 201 + token (rôle forcé à MEMBER)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "bob@example.com",
+  "password": "motdepasse123",
+  "firstName": "Bob",
+  "lastName": "Durand"
+}
+
+### 2. Mauvais mot de passe -> 401
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@example.com",
+  "password": "mauvais"
+}
+
+### 3. Connexion -> 200 + token (enregistré automatiquement dans {{token}})
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@example.com",
+  "password": "motdepasse123"
+}
+
+
+### 4. Qui suis-je ? -> 200 avec le token
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Sans token -> 401
+GET {{baseUrl}}/api/auth/me
