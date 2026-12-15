@@ -27,4 +27,17 @@ export class ProjectService {
   findMembers(key: string): Observable<User[]> {
     return this.http.get<User[]>(`/api/projects/${key}/members`);
   }
+
+  addMember(key: string, userId: number): Observable<User[]> {
+    return this.http.post<User[]>(`/api/projects/${key}/members`, { userId });
+  }
+
+  removeMember(key: string, userId: number): Observable<void> {
+    return this.http.delete<void>(`/api/projects/${key}/members/${userId}`);
+  }
+
+  /** Tous les utilisateurs (pour choisir qui ajouter au projet). */
+  findAllUsers(): Observable<User[]> {
+    return this.http.get<User[]>('/api/users');
+  }
 }

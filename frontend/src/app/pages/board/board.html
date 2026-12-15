@@ -1,0 +1,154 @@
+<a routerLink="/projects" class="back">← Mes projets</a>
+
+@if (error()) {
+  <p class="alert">{{ error() }}</p>
+} @else if (project(); as p) {
+  <div class="page-header">
+    <h1><span class="project-key">{{ p.key }}</span> {{ p.name }}</h1>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" (click)="toggleMembers()">
+        Membres ({{ members().length }})
+      </button>
+      <button type="button" class="btn btn-primary" (click)="showForm.set(!showForm())">
+        {{ showForm() ? 'Annuler' : '+ Ticket' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Gestion des membres -->
+  @if (showMembers()) {
+    <section class="card">
+      <ul class="members">
+        @for (member of members(); track member.id) {
+          <li>
+            <span class="avatar">{{ initials(member) }}</span>
+            {{ member.firstName }} {{ member.lastName }}
+            <span class="badge">{{ member.role }}</span>
+            @if (member.id === p.owner.id) {
+              <span class="badge badge-owner">propriétaire</span>
+            } @else if (canManage()) {
+              <button type="button" class="link-danger" (click)="removeMember(member)">retirer</button>
+            }
+          </li>
+        }
+      </ul>
+      @if (canManage()) {
+        <div class="row add-member">
+          <select [(ngModel)]="selectedUserId">
+            <option value="">Ajouter un membre…</option>
+            @for (user of candidates(); track user.id) {
+              <option [value]="user.id">{{ user.firstName }} {{ user.lastName }} ({{ user.email }})</option>
+            }
+          </select>
+          <button type="button" class="btn btn-primary" (click)="addMember()" [disabled]="!selectedUserId">Ajouter</button>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Création de ticket -->
+  @if (showForm()) {
+    <form class="card form" [formGroup]="form" (ngSubmit)="createTicket()">
+      <label>
+        Titre
+        <input type="text" formControlName="title" placeholder="Ex : Ajouter la pagination" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="field-error">Titre requis (200 caractères max)</small>
+        }
+      </label>
+      <div class="row">
+        <label>
+          Type
+          <select formControlName="type">
+            @for (type of types; track type) {
+              <option [value]="type">{{ typeLabels[type] }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Priorité
+          <select formControlName="priority">
+            @for (priority of priorities; track priority) {
+              <option [value]="priority">{{ priorityLabels[priority] }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Assigné à
+          <select formControlName="assigneeId">
+            <option value="">Personne</option>
+            @for (member of members(); track member.id) {
+              <option [value]="member.id">{{ member.firstName }} {{ member.lastName }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <label>
+        Description
+        <textarea formControlName="description" rows="3"></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">Créer le ticket</button>
+    </form>
+  }
+
+  <!-- Filtres -->
+  <div class="filters">
+    <label class="check">
+      <input type="checkbox" [ngModel]="onlyMine()" (ngModelChange)="onlyMine.set($event)" />
+      Mes tickets
+    </label>
+    <select [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+      <option value="">Tous les types</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ typeLabels[type] }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Le board : cdkDropListGroup relie les 4 colonnes entre elles -->
+  <div class="board" cdkDropListGroup>
+    @for (status of statuses; track status) {
+      <section
+        class="column"
+        cdkDropList
+        [cdkDropListData]="status"
+        [cdkDropListEnterPredicate]="canDropInto(status)"
+        (cdkDropListDropped)="drop($event)"
+      >
+        <h2 class="column-title">
+          {{ statusLabels[status] }} <span class="count">{{ columns()[status].length }}</span>
+        </h2>
+        @for (ticket of columns()[status]; track ticket.id) {
+          <div
+            class="ticket-card"
+            cdkDrag
+            [cdkDragData]="ticket"
+            (cdkDragStarted)="dragging = true"
+            (cdkDragEnded)="endDrag()"
+            (click)="open(ticket)"
+          >
+            <span class="ticket-title">{{ ticket.title }}</span>
+            <span class="ticket-meta">
+              <span class="type type-{{ ticket.type }}">{{ typeLabels[ticket.type] }}</span>
+              <span class="ticket-key">{{ ticket.key }}</span>
+              <span class="priority priority-{{ ticket.priority }}" [title]="'Priorité ' + priorityLabels[ticket.priority]">
+                {{ priorityLabels[ticket.priority] }}
+              </span>
+              @if (ticket.assignee; as assignee) {
+                <span class="avatar" [title]="assignee.firstName + ' ' + assignee.lastName">{{ initials(assignee) }}</span>
+              }
+            </span>
+          </div>
+        } @empty {
+          <p class="column-empty">Aucun ticket</p>
+        }
+      </section>
+    }
+  </div>
+} @else {
+  <p class="muted">Chargement…</p>
+}
+
+@if (toast()) {
+  <div class="toast">{{ toast() }}</div>
+}

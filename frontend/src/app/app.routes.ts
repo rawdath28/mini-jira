@@ -22,7 +22,11 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:key',
-        loadComponent: () => import('./pages/project-detail/project-detail').then((m) => m.ProjectDetail),
+        loadComponent: () => import('./pages/board/board').then((m) => m.Board),
+      },
+      {
+        path: 'tickets/:ticketKey',
+        loadComponent: () => import('./pages/ticket-detail/ticket-detail').then((m) => m.TicketDetail),
       },
     ],
   },

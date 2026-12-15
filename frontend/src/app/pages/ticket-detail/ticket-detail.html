@@ -1,0 +1,138 @@
+@if (error()) {
+  <a routerLink="/projects" class="back">← Mes projets</a>
+  <p class="alert">{{ error() }}</p>
+} @else if (ticket(); as t) {
+  <a [routerLink]="['/projects', t.projectKey]" class="back">← Board {{ t.projectKey }}</a>
+
+  <div class="ticket-layout">
+    <!-- Colonne principale : contenu + commentaires -->
+    <div>
+      <section class="card">
+        @if (editing()) {
+          <form class="form" [formGroup]="form" (ngSubmit)="save(t)">
+            <label>
+              Titre
+              <input type="text" formControlName="title" />
+            </label>
+            <div class="row">
+              <label>
+                Type
+                <select formControlName="type">
+                  @for (type of types; track type) {
+                    <option [value]="type">{{ typeLabels[type] }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Priorité
+                <select formControlName="priority">
+                  @for (priority of priorities; track priority) {
+                    <option [value]="priority">{{ priorityLabels[priority] }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <label>
+              Description
+              <textarea formControlName="description" rows="6"></textarea>
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+              <button type="button" class="btn btn-ghost" (click)="editing.set(false)">Annuler</button>
+            </div>
+          </form>
+        } @else {
+          <span class="ticket-key">{{ t.key }}</span>
+          <h1>{{ t.title }}</h1>
+          <p class="description">{{ t.description || 'Pas de description.' }}</p>
+          <button type="button" class="btn btn-ghost" (click)="startEdit(t)">Modifier</button>
+        }
+      </section>
+
+      <section class="card">
+        <h2>Commentaires ({{ comments().length }})</h2>
+        @for (comment of comments(); track comment.id) {
+          <article class="comment">
+            <span class="avatar">{{ initials(comment.author) }}</span>
+            <div class="comment-body">
+              <div class="comment-head">
+                <strong>{{ comment.author.firstName }} {{ comment.author.lastName }}</strong>
+                <span class="muted">{{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                @if (comment.edited) {
+                  <span class="muted">(modifié)</span>
+                }
+              </div>
+              @if (editingCommentId() === comment.id) {
+                <textarea [(ngModel)]="editedContent" rows="3"></textarea>
+                <div class="actions">
+                  <button type="button" class="btn btn-primary" (click)="saveComment(comment)">Enregistrer</button>
+                  <button type="button" class="btn btn-ghost" (click)="editingCommentId.set(null)">Annuler</button>
+                </div>
+              } @else {
+                <p>{{ comment.content }}</p>
+                <div class="comment-actions">
+                  @if (isMine(comment)) {
+                    <button type="button" class="link" (click)="startEditComment(comment)">modifier</button>
+                  }
+                  @if (isMine(comment) || auth.currentUser()?.role === 'ADMIN') {
+                    <button type="button" class="link-danger" (click)="deleteComment(comment)">supprimer</button>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          <p class="muted">Aucun commentaire pour l'instant.</p>
+        }
+        <div class="form new-comment">
+          <textarea [(ngModel)]="newComment" rows="3" placeholder="Ajouter un commentaire…"></textarea>
+          <button type="button" class="btn btn-primary" (click)="addComment(t)" [disabled]="!newComment.trim()">
+            Commenter
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Colonne de droite : statut, assignation, infos -->
+    <aside class="card side">
+      <div>
+        <h3>Statut</h3>
+        <span class="status status-{{ t.status }}">{{ statusLabels[t.status] }}</span>
+        <div class="transitions">
+          @for (next of t.allowedTransitions; track next) {
+            <button type="button" class="btn btn-ghost" (click)="changeStatus(t, next)">→ {{ statusLabels[next] }}</button>
+          }
+        </div>
+      </div>
+      <label>
+        Assigné à
+        <select [ngModel]="t.assignee?.id ?? ''" (ngModelChange)="assign(t, $event)">
+          <option value="">Personne</option>
+          @for (member of members(); track member.id) {
+            <option [value]="member.id">{{ member.firstName }} {{ member.lastName }}</option>
+          }
+        </select>
+      </label>
+      <dl>
+        <dt>Type</dt>
+        <dd><span class="type type-{{ t.type }}">{{ typeLabels[t.type] }}</span></dd>
+        <dt>Priorité</dt>
+        <dd><span class="priority priority-{{ t.priority }}">{{ priorityLabels[t.priority] }}</span></dd>
+        <dt>Créé par</dt>
+        <dd>{{ t.reporter.firstName }} {{ t.reporter.lastName }}</dd>
+        <dt>Créé le</dt>
+        <dd>{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Mis à jour</dt>
+        <dd>{{ t.updatedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </dl>
+      @if (actionError()) {
+        <p class="alert">{{ actionError() }}</p>
+      }
+      @if (canDelete()) {
+        <button type="button" class="btn btn-danger" (click)="remove(t)">Supprimer le ticket</button>
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="muted">Chargement…</p>
+}
