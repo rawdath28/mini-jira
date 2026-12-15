@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.rawdath28.minijira.auth.CurrentUser;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -26,6 +27,7 @@ import jakarta.validation.Valid;
  *
  * PUT = remplace le contenu. PATCH = modifie UNE partie (statut, assigné).
  */
+@Tag(name = "Tickets")
 @RestController
 public class TicketController {
 

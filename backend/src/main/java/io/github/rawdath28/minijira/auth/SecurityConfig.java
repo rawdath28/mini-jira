@@ -71,6 +71,8 @@ public class SecurityConfig {
                 // "/error" : page interne où Spring renvoie les erreurs (400, 500...).
                 // Si elle est protégée, toute erreur se transforme en 401 trompeur.
                 .requestMatchers("/error").permitAll()
+                // Documentation Swagger : publique (elle ne contient aucune donnée)
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 // Seul un ADMIN peut créer un utilisateur en choisissant son rôle
                 .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                 // Tout le reste demande d'être connecté

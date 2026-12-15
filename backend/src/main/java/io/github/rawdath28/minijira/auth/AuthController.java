@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.rawdath28.minijira.user.UserResponse;
 import io.github.rawdath28.minijira.user.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Authentification")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

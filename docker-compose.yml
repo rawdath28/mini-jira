@@ -1,3 +1,15 @@
+# =====================================================================
+# Mini Jira : toute l'application en une commande
+# =====================================================================
+#   docker compose up -d --build     -> lance la base + le backend
+#   docker compose up -d db          -> lance seulement la base (pour développer
+#                                       le backend avec .\mvnw.cmd spring-boot:run)
+#   docker compose down              -> arrête tout (les données sont gardées)
+#   docker compose down -v           -> arrête tout ET efface les données
+#
+# Les valeurs ${VAR:-défaut} peuvent être surchargées dans un fichier .env
+# (jamais commité, voir .gitignore).
+
 services:
   db:
     image: postgres:17
@@ -5,11 +17,36 @@ services:
     environment:
       POSTGRES_DB: minijira
       POSTGRES_USER: minijira
-      POSTGRES_PASSWORD: minijira
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-minijira}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # Docker vérifie régulièrement que PostgreSQL accepte les connexions.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minijira -d minijira"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: minijira-backend
+    # Attend que la base soit vraiment prête (healthcheck), pas seulement démarrée.
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Dans le réseau Docker, la base s'appelle "db" (le nom du service), pas "localhost".
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/minijira
+      SPRING_DATASOURCE_USERNAME: minijira
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-minijira}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-a-changer-en-production-0123456789}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@minijira.dev}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234!}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:4200}
+    ports:
+      - "8080:8080"
 
 volumes:
   pgdata:

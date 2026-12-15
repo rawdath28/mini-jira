@@ -17,12 +17,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.github.rawdath28.minijira.auth.CurrentUser;
 import io.github.rawdath28.minijira.user.UserResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
  * API des projets. On identifie un projet par sa clé dans l'URL
  * (/api/projects/MJ), plus lisible qu'un id numérique, comme dans Jira.
  */
+@Tag(name = "Projets")
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {

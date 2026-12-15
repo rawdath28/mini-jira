@@ -1,0 +1,11 @@
+# Fichiers inutiles dans l'image : on accélère le build et on évite
+# d'embarquer des fichiers locaux.
+target/
+http/
+.mvn/
+mvnw
+mvnw.cmd
+*.iml
+.idea/
+.vscode/
+HELP.md

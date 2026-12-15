@@ -1,0 +1,50 @@
+### Requêtes de test pour les commentaires (extension VS Code "REST Client")
+### Prérequis : le ticket MJ-1 existe (voir tickets.http).
+
+@baseUrl = http://localhost:8080
+@adminToken = {{adminLogin.response.body.$.token}}
+
+### 0. Connexion ADMIN (à lancer en premier)
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@minijira.dev",
+  "password": "Admin1234!"
+}
+
+### 1. Commenter un ticket -> 201
+POST {{baseUrl}}/api/tickets/MJ-1/comments
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "content": "Je m'en occupe cet après-midi."
+}
+
+### 2. Commentaire vide -> 400
+POST {{baseUrl}}/api/tickets/MJ-1/comments
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "content": "   "
+}
+
+### 3. Lister les commentaires du ticket -> 200
+GET {{baseUrl}}/api/tickets/MJ-1/comments
+Authorization: Bearer {{adminToken}}
+
+### 4. Modifier son commentaire (mets l'id reçu en 1) -> 200, "edited": true
+PUT {{baseUrl}}/api/comments/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "content": "Finalement, je m'en occupe demain."
+}
+
+### 5. Supprimer -> 204
+DELETE {{baseUrl}}/api/comments/1
+Authorization: Bearer {{adminToken}}

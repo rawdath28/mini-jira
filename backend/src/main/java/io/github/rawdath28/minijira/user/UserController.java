@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
@@ -24,6 +25,7 @@ import jakarta.validation.Valid;
  * <p>Il ne renvoie jamais l'entité {@link User}, toujours un {@link UserResponse},
  * pour ne jamais exposer le mot de passe.</p>
  */
+@Tag(name = "Utilisateurs")
 @RestController               // classe qui répond à des requêtes HTTP, en JSON
 @RequestMapping("/api/users") // préfixe commun à toutes les routes ci-dessous
 public class UserController {
