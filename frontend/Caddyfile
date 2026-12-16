@@ -1,0 +1,36 @@
+# =====================================================================
+# Caddy : serveur web + reverse proxy + HTTPS automatique
+# =====================================================================
+# {$DOMAIN} vient de la variable d'environnement DOMAIN (fichier .env).
+# Avec un vrai nom de domaine, Caddy demande et renouvelle lui-même
+# le certificat HTTPS auprès de Let's Encrypt. Rien d'autre à faire.
+
+{$DOMAIN} {
+	# Compression des réponses : pages plus légères, chargement plus rapide.
+	encode zstd gzip
+
+	# Les appels à l'API et la doc Swagger partent vers le conteneur backend.
+	# Le navigateur ne parle qu'à Caddy : même origine, donc pas de CORS.
+	@backend path /api/* /swagger-ui* /v3/api-docs*
+	handle @backend {
+		reverse_proxy {$BACKEND_ADDRESS:backend:8080}
+	}
+
+	# Tout le reste : l'application Angular.
+	# try_files renvoie index.html pour les URL comme /projects/MJ :
+	# c'est le routeur Angular (dans le navigateur) qui gère ces pages.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	# En-têtes de sécurité de base.
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

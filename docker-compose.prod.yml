@@ -1,0 +1,70 @@
+# =====================================================================
+# Mini Jira : déploiement en production (sur le serveur)
+# =====================================================================
+#   docker compose -f docker-compose.prod.yml up -d --build   -> build + lancement
+#   docker compose -f docker-compose.prod.yml logs -f         -> voir les logs
+#   docker compose -f docker-compose.prod.yml down            -> arrêt (données gardées)
+#
+# Différences avec docker-compose.yml (développement) :
+# - un 3e service "web" (Caddy) : seul point d'entrée, ports 80 et 443, HTTPS ;
+# - la base et le backend ne sont PAS exposés sur Internet (pas de "ports") ;
+# - aucun secret par défaut : tout vient du fichier .env, sinon erreur au démarrage ;
+# - "restart: unless-stopped" : les conteneurs redémarrent après un reboot du serveur.
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: minijira
+      POSTGRES_USER: minijira
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minijira -d minijira"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/minijira
+      SPRING_DATASOURCE_USERNAME: minijira
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant dans .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL manquant dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans .env}
+      CORS_ALLOWED_ORIGIN: https://${DOMAIN}
+      # La JVM n'utilise pas plus de 75 % de la mémoire donnée au conteneur.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN manquant dans .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      # Caddy y garde les certificats HTTPS : à ne pas perdre entre deux redémarrages.
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -38,7 +38,9 @@
         <button type="submit" class="btn btn-primary" [disabled]="loading()">
           {{ loading() ? 'Connexion...' : 'Se connecter' }}
         </button>
-        <p class="hint">Démo : admin&#64;minijira.dev / Admin1234!</p>
+        @if (isLocal) {
+          <p class="hint">Démo : admin&#64;minijira.dev / Admin1234!</p>
+        }
       </form>
     } @else {
       <form [formGroup]="registerForm" (ngSubmit)="submit()" class="form">

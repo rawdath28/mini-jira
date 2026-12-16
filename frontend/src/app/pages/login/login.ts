@@ -17,6 +17,8 @@ export class Login {
   private readonly fb = inject(FormBuilder);
 
   protected readonly mode = signal<'login' | 'register'>('login');
+  /** Les identifiants de démo ne s'affichent qu'en local, jamais sur le site en ligne. */
+  protected readonly isLocal = location.hostname === 'localhost';
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
